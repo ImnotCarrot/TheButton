@@ -9,14 +9,18 @@ from thebutton.organizer import plan_moves
 
 
 class App:
-    def __init__(self, root, source, folders, log):
+    def __init__(self, root, sources, folders, log):
         self.root = root
-        self.source = source
+        self.sources = sources
         self.folders = folders
         self.log = log
 
         root.title("TheButton")
-        root.geometry("460x360")
+        root.geometry("460x380")
+
+        self.choice = tk.StringVar(value=next(iter(sources)))
+        menu = tk.OptionMenu(root, self.choice, *sources, command=lambda _: self.refresh())
+        menu.pack(fill="x", padx=10, pady=(10, 0))
 
         self.label = tk.Label(root, anchor="w")
         self.label.pack(fill="x", padx=10, pady=(10, 0))
@@ -32,16 +36,21 @@ class App:
 
         self.refresh()
 
+    @property
+    def source(self):
+        return self.sources[self.choice.get()]
+
     def refresh(self):
         self.moves = plan_moves(self.source, self.folders)
         self.listbox.delete(0, tk.END)
         for file, target in self.moves:
             self.listbox.insert(tk.END, f"{file.name}  ->  {target.parent.name}")
         if self.moves:
-            self.label.config(text=f"{len(self.moves)} archivos para ordenar en {self.source}")
+            files = "archivo" if len(self.moves) == 1 else "archivos"
+            self.label.config(text=f"{len(self.moves)} {files} para ordenar")
             self.button.config(state=tk.NORMAL)
         else:
-            self.label.config(text=f"No hay nada que ordenar en {self.source}")
+            self.label.config(text="No hay nada que ordenar")
             self.button.config(state=tk.DISABLED)
         has_history = bool(history.load(self.log))
         self.undo_button.config(state=tk.NORMAL if has_history else tk.DISABLED)
@@ -64,9 +73,12 @@ class App:
 
 def main():
     folders = get_user_folders()
-    source = Path(sys.argv[1]) if len(sys.argv) > 1 else folders["desktop"]
+    sources = {"Escritorio": folders["desktop"], "Descargas": folders["downloads"]}
+    if len(sys.argv) > 1:
+        path = Path(sys.argv[1])
+        sources = {str(path): path, **sources}
     root = tk.Tk()
-    App(root, source, folders, history.log_path())
+    App(root, sources, folders, history.log_path())
     root.mainloop()
 
 
