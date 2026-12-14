@@ -18,10 +18,16 @@ REGISTRY_NAMES = {
 
 
 def get_user_folders():
+    home = Path(os.environ["USERPROFILE"])
     folders = {}
     with winreg.OpenKey(winreg.HKEY_CURRENT_USER, SHELL_FOLDERS) as key:
         for name, registry_name in REGISTRY_NAMES.items():
-            value, _ = winreg.QueryValueEx(key, registry_name)
+            try:
+                value, _ = winreg.QueryValueEx(key, registry_name)
+            except FileNotFoundError:
+                # so a missing entry doesn't crash the app
+                folders[name] = home / name.capitalize()
+                continue
             # values look like %USERPROFILE%\Music
             folders[name] = Path(os.path.expandvars(value))
     return folders
