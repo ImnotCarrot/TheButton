@@ -9,6 +9,7 @@ EXTENSIONS = {
     "documents": [".pdf", ".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx",
                   ".odt", ".ods", ".odp", ".txt", ".csv", ".rtf"],
     "videos": [".mp4", ".mov", ".avi", ".mkv", ".wmv", ".webm"],
+    "music": [".mp3", ".wav", ".flac", ".m4a", ".ogg", ".wma"],
 }
 
 
@@ -20,6 +21,17 @@ def find_folder(file):
     return None
 
 
+def free_name(target, taken):
+    # if the folder already has a file with that name, use "name (1).ext",
+    # "name (2).ext"... like the explorer does
+    candidate = target
+    number = 1
+    while candidate.exists() or candidate in taken:
+        candidate = target.with_name(f"{target.stem} ({number}){target.suffix}")
+        number += 1
+    return candidate
+
+
 def plan_moves(source, folders):
     moves = []
     for file in sorted(source.iterdir()):
@@ -27,7 +39,8 @@ def plan_moves(source, folders):
             continue
         folder = find_folder(file)
         if folder is not None:
-            moves.append((file, folders[folder] / file.name))
+            target = free_name(folders[folder] / file.name, {t for _, t in moves})
+            moves.append((file, target))
     return moves
 
 
@@ -38,7 +51,12 @@ def move_files(moves):
 
 
 if __name__ == "__main__":
-    # for now it only says what it would do, and the folder is passed by hand
-    source = Path(sys.argv[1]) if len(sys.argv) > 1 else get_user_folders()["desktop"]
-    for file, target in plan_moves(source, get_user_folders()):
-        print(f"{file.name} -> {target.parent}")
+    # without --move it only says what it would do
+    args = [arg for arg in sys.argv[1:] if arg != "--move"]
+    source = Path(args[0]) if args else get_user_folders()["desktop"]
+    moves = plan_moves(source, get_user_folders())
+    for file, target in moves:
+        print(f"{file.name} -> {target}")
+    if "--move" in sys.argv:
+        move_files(moves)
+        print(f"{len(moves)} files moved")
