@@ -28,7 +28,6 @@ class App:
         self.refresh()
 
     def refresh(self):
-        # show what would be moved before touching anything
         self.moves = plan_moves(self.source, self.folders)
         self.listbox.delete(0, tk.END)
         for file, target in self.moves:

@@ -22,8 +22,7 @@ def find_folder(file):
 
 
 def free_name(target, taken):
-    # if the folder already has a file with that name, use "name (1).ext",
-    # "name (2).ext"... like the explorer does
+    # same numbering as the explorer
     candidate = target
     number = 1
     while candidate.exists() or candidate in taken:
@@ -51,7 +50,6 @@ def move_files(moves):
 
 
 if __name__ == "__main__":
-    # without --move it only says what it would do
     args = [arg for arg in sys.argv[1:] if arg != "--move"]
     source = Path(args[0]) if args else get_user_folders()["desktop"]
     moves = plan_moves(source, get_user_folders())
