@@ -12,7 +12,7 @@ Solo funciona en Windows.
 python -m thebutton
 ```
 
-Arriba se elige qué ordenar: el Escritorio o Descargas. También se le puede pasar otra carpeta, que sale la primera en la lista: `python -m thebutton C:\Users\yo\Fotos`.
+Arriba se elige qué ordenar: el Escritorio, Descargas o cualquier otra con "Elegir carpeta…". "Actualizar" vuelve a leer la carpeta por si ha cambiado algo. También se le puede pasar una carpeta al abrirlo, que sale la primera en la lista: `python -m thebutton C:\Users\yo\Fotos`.
 
 ## Crear el .exe y el acceso directo
 

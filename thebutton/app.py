@@ -1,7 +1,7 @@
 import sys
 import tkinter as tk
 from pathlib import Path
-from tkinter import messagebox
+from tkinter import filedialog, messagebox
 
 from thebutton import history
 from thebutton.folders import get_user_folders
@@ -19,8 +19,13 @@ class App:
         root.geometry("460x380")
 
         self.choice = tk.StringVar(value=next(iter(sources)))
-        menu = tk.OptionMenu(root, self.choice, *sources, command=lambda _: self.refresh())
-        menu.pack(fill="x", padx=10, pady=(10, 0))
+        top = tk.Frame(root)
+        top.pack(fill="x", padx=10, pady=(10, 0))
+        # the buttons go first so a long name can't push them out of the window
+        tk.Button(top, text="Actualizar", command=self.refresh).pack(side="right")
+        tk.Button(top, text="Elegir carpeta…", command=self.choose_folder).pack(side="right", padx=5)
+        self.menu = tk.OptionMenu(top, self.choice, *sources, command=lambda _: self.refresh())
+        self.menu.pack(side="left", fill="x", expand=True)
 
         self.label = tk.Label(root, anchor="w")
         self.label.pack(fill="x", padx=10, pady=(10, 0))
@@ -39,6 +44,28 @@ class App:
     @property
     def source(self):
         return self.sources[self.choice.get()]
+
+    def choose_folder(self):
+        chosen = filedialog.askdirectory(title="Elegir carpeta")
+        if chosen:
+            self.add_source(Path(chosen))
+
+    def add_source(self, path):
+        for name, source in self.sources.items():
+            if source == path:
+                self.select(name)
+                return
+        name = path.name
+        # a drive has no name, and two folders can share one
+        if not name or name in self.sources:
+            name = str(path)
+        self.sources[name] = path
+        self.menu["menu"].add_command(label=name, command=lambda: self.select(name))
+        self.select(name)
+
+    def select(self, name):
+        self.choice.set(name)
+        self.refresh()
 
     def refresh(self):
         empty_text = "No hay nada que ordenar"
