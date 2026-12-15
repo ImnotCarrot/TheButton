@@ -76,6 +76,12 @@ class HistoryTests(unittest.TestCase):
         self.assertEqual((self.source / "photo.jpg").read_text(), "mine")
         self.assertEqual(self.names(self.folders["pictures"]), ["photo.jpg"])
 
+    def test_damaged_log(self):
+        self.log.parent.mkdir()
+        for text in ["", "{bro", "[1]", "null"]:
+            self.log.write_text(text)
+            self.assertEqual(history.load(self.log), [])
+
     def test_nothing_to_undo(self):
         self.assertEqual(history.load(self.log), [])
         history.undo(self.log)

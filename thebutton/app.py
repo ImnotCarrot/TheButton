@@ -41,7 +41,12 @@ class App:
         return self.sources[self.choice.get()]
 
     def refresh(self):
-        self.moves = plan_moves(self.source, self.folders)
+        empty_text = "No hay nada que ordenar"
+        try:
+            self.moves = plan_moves(self.source, self.folders)
+        except OSError:
+            self.moves = []
+            empty_text = "No se puede abrir la carpeta"
         self.listbox.delete(0, tk.END)
         for file, target in self.moves:
             self.listbox.insert(tk.END, f"{file.name}  ->  {target.parent.name}")
@@ -50,7 +55,7 @@ class App:
             self.label.config(text=f"{len(self.moves)} {files} para ordenar")
             self.button.config(state=tk.NORMAL)
         else:
-            self.label.config(text="No hay nada que ordenar")
+            self.label.config(text=empty_text)
             self.button.config(state=tk.DISABLED)
         has_history = bool(history.load(self.log))
         self.undo_button.config(state=tk.NORMAL if has_history else tk.DISABLED)

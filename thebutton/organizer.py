@@ -40,9 +40,11 @@ def plan_moves(source, folders):
         if not file.is_file():
             continue
         folder = find_folder(file)
-        if folder is not None:
-            target = free_name(folders[folder] / file.name, {t for _, t in moves})
-            moves.append((file, target))
+        # already in its place, moving it would only rename it
+        if folder is None or folders[folder].resolve() == source.resolve():
+            continue
+        target = free_name(folders[folder] / file.name, {t for _, t in moves})
+        moves.append((file, target))
     return moves
 
 

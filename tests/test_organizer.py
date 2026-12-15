@@ -41,6 +41,12 @@ class OrganizerTests(unittest.TestCase):
         moves = plan_moves(self.source, self.folders)
         self.assertEqual([file.name for file, _ in moves], ["photo.jpg"])
 
+    def test_plan_skips_files_already_in_place(self):
+        self.make(self.folders["pictures"] / "photo.jpg")
+        self.make(self.folders["pictures"] / "cv.pdf")
+        moves = plan_moves(self.folders["pictures"], self.folders)
+        self.assertEqual([file.name for file, _ in moves], ["cv.pdf"])
+
     def test_move_files(self):
         self.make(self.source / "cv.pdf")
         self.make(self.folders["documents"] / "cv.pdf")

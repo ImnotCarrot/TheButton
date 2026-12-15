@@ -17,7 +17,11 @@ def save(moves, path):
 def load(path):
     if not path.exists():
         return []
-    return [(Path(file), Path(target)) for file, target in json.loads(path.read_text())]
+    try:
+        return [(Path(file), Path(target)) for file, target in json.loads(path.read_text())]
+    except (ValueError, TypeError):
+        # so a damaged log doesn't stop the app from opening
+        return []
 
 
 def move_and_remember(moves, path):
