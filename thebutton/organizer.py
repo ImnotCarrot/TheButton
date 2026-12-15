@@ -1,8 +1,11 @@
+import os
 import shutil
 import sys
 from pathlib import Path
 
 from thebutton.folders import get_user_folders
+
+OTHER_DRIVE = 17  # windows error when renaming from one drive to another
 
 EXTENSIONS = {
     "pictures": [".jpg", ".jpeg", ".png", ".gif", ".bmp", ".webp", ".heic", ".svg"],
@@ -43,10 +46,28 @@ def plan_moves(source, folders):
     return moves
 
 
+def move_file(file, target):
+    target.parent.mkdir(parents=True, exist_ok=True)
+    # the name could have been taken since the list was made
+    target = free_name(target, set())
+    try:
+        # not shutil.move, it overwrites and leaves a copy if the file is open
+        os.rename(file, target)
+    except OSError as error:
+        if error.winerror != OTHER_DRIVE:
+            raise
+        try:
+            shutil.copy2(file, target)
+            file.unlink()
+        except OSError:
+            target.unlink(missing_ok=True)
+            raise
+    return target
+
+
 def move_files(moves):
     for file, target in moves:
-        target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.move(file, target)
+        move_file(file, target)
 
 
 if __name__ == "__main__":

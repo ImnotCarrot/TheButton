@@ -1,8 +1,9 @@
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
-from thebutton.organizer import find_folder, free_name, move_files, plan_moves
+from thebutton.organizer import OTHER_DRIVE, find_folder, free_name, move_file, move_files, plan_moves
 
 
 class OrganizerTests(unittest.TestCase):
@@ -47,6 +48,21 @@ class OrganizerTests(unittest.TestCase):
         self.assertEqual(list(self.source.iterdir()), [])
         names = sorted(p.name for p in self.folders["documents"].iterdir())
         self.assertEqual(names, ["cv (1).pdf", "cv.pdf"])
+
+    def test_move_to_another_drive(self):
+        file = self.make(self.source / "cv.pdf")
+        target = self.folders["documents"] / "cv.pdf"
+        error = OSError(0, "other drive", None, OTHER_DRIVE)
+        with mock.patch("os.rename", side_effect=error):
+            with open(file):
+                with self.assertRaises(PermissionError):
+                    move_file(file, target)
+            self.assertTrue(file.exists())
+            self.assertFalse(target.exists())
+
+            move_file(file, target)
+        self.assertFalse(file.exists())
+        self.assertEqual(target.read_text(), "cv.pdf")
 
 
 if __name__ == "__main__":

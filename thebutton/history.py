@@ -1,9 +1,8 @@
 import json
 import os
-import shutil
 from pathlib import Path
 
-from thebutton.organizer import free_name, move_files
+from thebutton.organizer import move_file
 
 
 def log_path():
@@ -22,28 +21,33 @@ def load(path):
 
 
 def move_and_remember(moves, path):
-    # one by one, so if a file fails the ones already moved can still be undone
     done = []
+    failed = []
     try:
-        for move in moves:
-            move_files([move])
-            done.append(move)
+        for file, target in moves:
+            try:
+                done.append((file, move_file(file, target)))
+            except OSError as error:
+                failed.append((file, error))
     finally:
         if done:
             save(done, path)
+    return failed
 
 
 def undo(path):
     moves = load(path)
-    try:
-        while moves:
-            original, moved = moves[-1]
+    failed = []
+    for original, moved in reversed(moves.copy()):
+        try:
             if moved.exists():
-                shutil.move(moved, free_name(original, set()))
-            moves.pop()
-    finally:
-        # whatever couldn't go back stays in the log for the next try
-        if moves:
-            save(moves, path)
-        else:
-            path.unlink(missing_ok=True)
+                move_file(moved, original)
+            moves.remove((original, moved))
+        except OSError as error:
+            failed.append((moved, error))
+    # whatever couldn't go back stays in the log for the next try
+    if moves:
+        save(moves, path)
+    else:
+        path.unlink(missing_ok=True)
+    return failed

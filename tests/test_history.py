@@ -41,6 +41,41 @@ class HistoryTests(unittest.TestCase):
         self.assertEqual(self.names(self.source), ["photo (1).jpg", "photo.jpg"])
         self.assertEqual((self.source / "photo.jpg").read_text(), "new")
 
+    def test_open_file_does_not_stop_the_rest(self):
+        for name in ["a.jpg", "b.jpg", "c.jpg"]:
+            (self.source / name).write_text(name)
+        with open(self.source / "b.jpg"):
+            failed = history.move_and_remember(plan_moves(self.source, self.folders), self.log)
+        self.assertEqual([file.name for file, _ in failed], ["b.jpg"])
+        self.assertEqual(self.names(self.source), ["b.jpg"])
+        self.assertEqual(self.names(self.folders["pictures"]), ["a.jpg", "c.jpg"])
+
+    def test_undo_keeps_open_file_for_later(self):
+        for name in ["a.jpg", "b.jpg", "c.jpg"]:
+            (self.source / name).write_text(name)
+        history.move_and_remember(plan_moves(self.source, self.folders), self.log)
+        with open(self.folders["pictures"] / "b.jpg"):
+            failed = history.undo(self.log)
+        self.assertEqual([file.name for file, _ in failed], ["b.jpg"])
+        self.assertEqual(self.names(self.source), ["a.jpg", "c.jpg"])
+
+        self.assertEqual(history.undo(self.log), [])
+        self.assertEqual(self.names(self.source), ["a.jpg", "b.jpg", "c.jpg"])
+
+    def test_name_taken_after_the_plan(self):
+        (self.source / "photo.jpg").write_text("mine")
+        moves = plan_moves(self.source, self.folders)
+        self.folders["pictures"].mkdir()
+        (self.folders["pictures"] / "photo.jpg").write_text("other")
+
+        history.move_and_remember(moves, self.log)
+        self.assertEqual((self.folders["pictures"] / "photo.jpg").read_text(), "other")
+        self.assertEqual((self.folders["pictures"] / "photo (1).jpg").read_text(), "mine")
+
+        history.undo(self.log)
+        self.assertEqual((self.source / "photo.jpg").read_text(), "mine")
+        self.assertEqual(self.names(self.folders["pictures"]), ["photo.jpg"])
+
     def test_nothing_to_undo(self):
         self.assertEqual(history.load(self.log), [])
         history.undo(self.log)

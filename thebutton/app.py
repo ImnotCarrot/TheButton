@@ -56,19 +56,22 @@ class App:
         self.undo_button.config(state=tk.NORMAL if has_history else tk.DISABLED)
 
     def sort(self):
-        try:
-            history.move_and_remember(self.moves, self.log)
-        except OSError as error:
-            # usually a file that is open in another program
-            messagebox.showerror("TheButton", f"No se ha podido mover algún archivo:\n{error}")
+        failed = history.move_and_remember(self.moves, self.log)
         self.refresh()
+        self.show_failed("No se ha podido mover:", failed)
 
     def undo(self):
-        try:
-            history.undo(self.log)
-        except OSError as error:
-            messagebox.showerror("TheButton", f"No se ha podido devolver algún archivo:\n{error}")
+        failed = history.undo(self.log)
         self.refresh()
+        self.show_failed("No se ha podido devolver:", failed)
+
+    def show_failed(self, title, failed):
+        if not failed:
+            return
+        lines = [f"{file.name}: {error.strerror}" for file, error in failed[:10]]
+        if len(failed) > 10:
+            lines.append(f"... y {len(failed) - 10} más")
+        messagebox.showerror("TheButton", "\n".join([title, "", *lines]))
 
 
 def main():
