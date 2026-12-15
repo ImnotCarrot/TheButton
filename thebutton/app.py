@@ -14,6 +14,7 @@ class App:
         self.sources = sources
         self.folders = folders
         self.log = log
+        self.skipped = set()
 
         root.title("TheButton")
         root.geometry("460x380")
@@ -30,7 +31,9 @@ class App:
         self.label = tk.Label(root, anchor="w")
         self.label.pack(fill="x", padx=10, pady=(10, 0))
 
-        self.listbox = tk.Listbox(root)
+        self.listbox = tk.Listbox(root, selectmode="multiple", exportselection=False, activestyle="none")
+        self.listbox.bind("<Button-1>", self.ignore_empty_space)
+        self.listbox.bind("<<ListboxSelect>>", lambda _: self.update_selection())
         self.listbox.pack(fill="both", expand=True, padx=10, pady=10)
 
         self.button = tk.Button(root, text="Ordenar", height=2, command=self.sort)
@@ -77,18 +80,38 @@ class App:
         self.listbox.delete(0, tk.END)
         for file, target in self.moves:
             self.listbox.insert(tk.END, f"{file.name}  ->  {target.parent.name}")
+            if file not in self.skipped:
+                self.listbox.selection_set(tk.END)
         if self.moves:
-            files = "archivo" if len(self.moves) == 1 else "archivos"
-            self.label.config(text=f"{len(self.moves)} {files} para ordenar")
-            self.button.config(state=tk.NORMAL)
+            self.update_selection()
         else:
             self.label.config(text=empty_text)
             self.button.config(state=tk.DISABLED)
         has_history = bool(history.load(self.log))
         self.undo_button.config(state=tk.NORMAL if has_history else tk.DISABLED)
 
+    def ignore_empty_space(self, event):
+        # a click below the list would change the last file
+        box = self.listbox.bbox(tk.END)
+        if box and event.y > box[1] + box[3]:
+            return "break"
+
+    def update_selection(self):
+        selected = self.listbox.curselection()
+        for index, (file, _) in enumerate(self.moves):
+            if index in selected:
+                self.skipped.discard(file)
+            else:
+                self.skipped.add(file)
+        total = len(self.moves)
+        count = total if len(selected) == total else f"{len(selected)} de {total}"
+        files = "archivo" if total == 1 else "archivos"
+        self.label.config(text=f"{count} {files} para ordenar")
+        self.button.config(state=tk.NORMAL if selected else tk.DISABLED)
+
     def sort(self):
-        failed = history.move_and_remember(self.moves, self.log)
+        moves = [(file, target) for file, target in self.moves if file not in self.skipped]
+        failed = history.move_and_remember(moves, self.log)
         self.refresh()
         self.show_failed("No se ha podido mover:", failed)
 

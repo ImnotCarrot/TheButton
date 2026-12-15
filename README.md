@@ -2,7 +2,7 @@
 
 Un botón en el escritorio que lo ordena de un clic: las imágenes a Imágenes, los documentos a Documentos, los vídeos a Vídeos y la música a Música.
 
-Antes de mover nada enseña la lista de lo que va a hacer. Si ya hay un archivo con el mismo nombre no lo pisa: lo guarda como `foto (1).jpg`. Las carpetas y los archivos que no conoce se quedan donde están. Si te arrepientes, "Deshacer" lo devuelve todo a su sitio.
+Antes de mover nada enseña la lista de lo que va a hacer, y con un clic en un archivo lo quitas o lo vuelves a incluir. Si ya hay un archivo con el mismo nombre no lo pisa: lo guarda como `foto (1).jpg`. Las carpetas y los archivos que no conoce se quedan donde están. Si te arrepientes, "Deshacer" lo devuelve todo a su sitio.
 
 Solo funciona en Windows.
 
