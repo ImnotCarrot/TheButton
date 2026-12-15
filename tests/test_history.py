@@ -1,3 +1,4 @@
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -76,9 +77,30 @@ class HistoryTests(unittest.TestCase):
         self.assertEqual((self.source / "photo.jpg").read_text(), "mine")
         self.assertEqual(self.names(self.folders["pictures"]), ["photo.jpg"])
 
+    def test_undo_several_sorts(self):
+        for name in ["first.jpg", "second.jpg"]:
+            (self.source / name).write_text(name)
+            history.move_and_remember(plan_moves(self.source, self.folders), self.log)
+
+        history.undo(self.log)
+        self.assertEqual(self.names(self.source), ["second.jpg"])
+        history.undo(self.log)
+        self.assertEqual(self.names(self.source), ["first.jpg", "second.jpg"])
+        self.assertFalse(self.log.exists())
+
+    def test_log_from_older_version(self):
+        self.folders["pictures"].mkdir()
+        moved = self.folders["pictures"] / "photo.jpg"
+        moved.write_text("photo")
+        self.log.parent.mkdir()
+        self.log.write_text(json.dumps([[str(self.source / "photo.jpg"), str(moved)]]))
+
+        history.undo(self.log)
+        self.assertEqual(self.names(self.source), ["photo.jpg"])
+
     def test_damaged_log(self):
         self.log.parent.mkdir()
-        for text in ["", "{bro", "[1]", "null"]:
+        for text in ["", "{bro", "[1]", "[[]]", "null"]:
             self.log.write_text(text)
             self.assertEqual(history.load(self.log), [])
 
