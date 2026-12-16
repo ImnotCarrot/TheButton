@@ -8,7 +8,11 @@ Antes de mover nada enseña la lista de lo que va a hacer, y con un clic en un a
 
 Solo funciona en Windows.
 
-## Usarlo
+## Descargarlo
+
+El `.exe` está en [Releases](https://github.com/ImnotCarrot/TidyButton/releases/latest) y no hay que instalar nada. Como no está firmado, Windows puede avisar al abrirlo la primera vez: "Más información" y "Ejecutar de todas formas".
+
+## Usarlo con Python
 
 ```
 python -m tidybutton
