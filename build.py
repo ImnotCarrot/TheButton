@@ -9,6 +9,7 @@ from tidybutton.folders import get_user_folders
 
 ROOT = Path(__file__).parent
 EXE = ROOT / "dist" / "TidyButton.exe"
+ICON = ROOT / "tidybutton" / "icon.ico"
 
 
 def build():
@@ -17,6 +18,8 @@ def build():
         "--name", "TidyButton",
         "--onefile",
         "--windowed",  # no black console window behind the button
+        "--icon", str(ICON),
+        "--add-data", f"{ICON}{os.pathsep}tidybutton",  # the window needs it too
         "--paths", str(ROOT),
         "--noconfirm",
     ])

@@ -7,6 +7,8 @@ from tidybutton import history, theme
 from tidybutton.folders import get_user_folders
 from tidybutton.organizer import plan_moves
 
+ICON = Path(__file__).parent / "icon.ico"
+
 
 class App:
     def __init__(self, root, sources, folders, log):
@@ -18,6 +20,7 @@ class App:
         self.checks = theme.apply(root)
 
         root.title("TidyButton")
+        root.iconbitmap(default=ICON)
         root.geometry("560x600")
         root.minsize(460, 360)
 
