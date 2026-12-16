@@ -10,6 +10,13 @@ from tidybutton.organizer import plan_moves
 ICON = Path(__file__).parent / "icon.ico"
 
 
+def name_for(path, sources):
+    # a drive has no name, and two folders can share one
+    if not path.name or path.name in sources:
+        return str(path)
+    return path.name
+
+
 class App:
     def __init__(self, root, sources, folders, log):
         self.root = root
@@ -83,10 +90,7 @@ class App:
             if source == path:
                 self.select(name)
                 return
-        name = path.name
-        # a drive has no name, and two folders can share one
-        if not name or name in self.sources:
-            name = str(path)
+        name = name_for(path, self.sources)
         self.sources[name] = path
         self.add_to_sidebar(name)
         self.select(name)
@@ -188,8 +192,10 @@ def main():
     folders = get_user_folders()
     sources = {"Escritorio": folders["desktop"], "Descargas": folders["downloads"]}
     if len(sys.argv) > 1:
-        path = Path(sys.argv[1])
-        sources = {str(path): path, **sources}
+        path = Path(sys.argv[1]).resolve()
+        # so the desktop or downloads don't show up twice
+        sources = {name: source for name, source in sources.items() if source != path}
+        sources = {name_for(path, sources): path, **sources}
     root = tk.Tk()
     App(root, sources, folders, history.log_path())
     root.mainloop()
