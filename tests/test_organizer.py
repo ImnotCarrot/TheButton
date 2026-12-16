@@ -25,6 +25,7 @@ class OrganizerTests(unittest.TestCase):
     def test_find_folder(self):
         self.assertEqual(find_folder(Path("photo.JPG")), "pictures")
         self.assertEqual(find_folder(Path("cv.pdf")), "documents")
+        self.assertEqual(find_folder(Path("backup.zip")), "documents")
         self.assertEqual(find_folder(Path("song.mp3")), "music")
         self.assertIsNone(find_folder(Path("setup.exe")))
         self.assertIsNone(find_folder(Path("no_extension")))

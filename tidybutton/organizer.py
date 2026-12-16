@@ -8,11 +8,13 @@ from tidybutton.folders import get_user_folders
 OTHER_DRIVE = 17  # windows error when renaming from one drive to another
 
 EXTENSIONS = {
-    "pictures": [".jpg", ".jpeg", ".png", ".gif", ".bmp", ".webp", ".heic", ".svg"],
+    "pictures": [".jpg", ".jpeg", ".png", ".gif", ".bmp", ".webp", ".heic", ".svg",
+                 ".tif", ".tiff", ".avif"],
     "documents": [".pdf", ".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx",
-                  ".odt", ".ods", ".odp", ".txt", ".csv", ".rtf"],
-    "videos": [".mp4", ".mov", ".avi", ".mkv", ".wmv", ".webm"],
-    "music": [".mp3", ".wav", ".flac", ".m4a", ".ogg", ".wma"],
+                  ".odt", ".ods", ".odp", ".txt", ".csv", ".rtf",
+                  ".md", ".epub", ".mobi", ".zip", ".rar", ".7z"],
+    "videos": [".mp4", ".mov", ".avi", ".mkv", ".wmv", ".webm", ".m4v", ".mpg", ".mpeg"],
+    "music": [".mp3", ".wav", ".flac", ".m4a", ".ogg", ".wma", ".aac", ".opus"],
 }
 
 
