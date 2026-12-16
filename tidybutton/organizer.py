@@ -3,7 +3,7 @@ import shutil
 import sys
 from pathlib import Path
 
-from thebutton.folders import get_user_folders
+from tidybutton.folders import get_user_folders
 
 OTHER_DRIVE = 17  # windows error when renaming from one drive to another
 

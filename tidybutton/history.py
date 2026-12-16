@@ -2,13 +2,13 @@ import json
 import os
 from pathlib import Path
 
-from thebutton.organizer import move_file
+from tidybutton.organizer import move_file
 
 MAX_SORTS = 20
 
 
 def log_path():
-    return Path(os.environ["LOCALAPPDATA"]) / "TheButton" / "last_moves.json"
+    return Path(os.environ["LOCALAPPDATA"]) / "TidyButton" / "last_moves.json"
 
 
 def save(sorts, path):

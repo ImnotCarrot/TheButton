@@ -3,9 +3,9 @@ import tkinter as tk
 from pathlib import Path
 from tkinter import filedialog, messagebox
 
-from thebutton import history
-from thebutton.folders import get_user_folders
-from thebutton.organizer import plan_moves
+from tidybutton import history
+from tidybutton.folders import get_user_folders
+from tidybutton.organizer import plan_moves
 
 
 class App:
@@ -16,7 +16,7 @@ class App:
         self.log = log
         self.skipped = set()
 
-        root.title("TheButton")
+        root.title("TidyButton")
         root.geometry("460x380")
 
         self.choice = tk.StringVar(value=next(iter(sources)))
@@ -126,7 +126,7 @@ class App:
         lines = [f"{file.name}: {error.strerror}" for file, error in failed[:10]]
         if len(failed) > 10:
             lines.append(f"... y {len(failed) - 10} más")
-        messagebox.showerror("TheButton", "\n".join([title, "", *lines]))
+        messagebox.showerror("TidyButton", "\n".join([title, "", *lines]))
 
 
 def main():

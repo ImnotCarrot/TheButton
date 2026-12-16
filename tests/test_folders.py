@@ -3,7 +3,7 @@ import winreg
 from pathlib import Path
 from unittest import mock
 
-from thebutton.folders import REGISTRY_NAMES, get_user_folders
+from tidybutton.folders import REGISTRY_NAMES, get_user_folders
 
 
 class FoldersTests(unittest.TestCase):

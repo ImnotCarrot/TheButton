@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from thebutton.organizer import OTHER_DRIVE, find_folder, free_name, move_file, move_files, plan_moves
+from tidybutton.organizer import OTHER_DRIVE, find_folder, free_name, move_file, move_files, plan_moves
 
 
 class OrganizerTests(unittest.TestCase):

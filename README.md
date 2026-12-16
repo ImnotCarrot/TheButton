@@ -1,4 +1,4 @@
-# TheButton
+# TidyButton
 
 Un botón en el escritorio que lo ordena de un clic: las imágenes a Imágenes, los documentos a Documentos, los vídeos a Vídeos y la música a Música.
 
@@ -9,10 +9,10 @@ Solo funciona en Windows.
 ## Usarlo
 
 ```
-python -m thebutton
+python -m tidybutton
 ```
 
-Arriba se elige qué ordenar: el Escritorio, Descargas o cualquier otra con "Elegir carpeta…". "Actualizar" vuelve a leer la carpeta por si ha cambiado algo. También se le puede pasar una carpeta al abrirlo, que sale la primera en la lista: `python -m thebutton C:\Users\yo\Fotos`.
+Arriba se elige qué ordenar: el Escritorio, Descargas o cualquier otra con "Elegir carpeta…". "Actualizar" vuelve a leer la carpeta por si ha cambiado algo. También se le puede pasar una carpeta al abrirlo, que sale la primera en la lista: `python -m tidybutton C:\Users\yo\Fotos`.
 
 ## Crear el .exe y el acceso directo
 
@@ -22,7 +22,7 @@ python -m venv .venv
 .venv\Scripts\python build.py --shortcut
 ```
 
-Deja `TheButton.exe` en `dist\` y pone el botón en el escritorio. Sin `--shortcut` solo crea el .exe.
+Deja `TidyButton.exe` en `dist\` y pone el botón en el escritorio. Sin `--shortcut` solo crea el .exe.
 
 ## Tests
 

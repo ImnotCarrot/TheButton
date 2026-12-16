@@ -3,8 +3,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from thebutton import history
-from thebutton.organizer import plan_moves
+from tidybutton import history
+from tidybutton.organizer import plan_moves
 
 
 class HistoryTests(unittest.TestCase):

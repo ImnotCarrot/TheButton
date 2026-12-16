@@ -5,16 +5,16 @@ from pathlib import Path
 
 import PyInstaller.__main__
 
-from thebutton.folders import get_user_folders
+from tidybutton.folders import get_user_folders
 
 ROOT = Path(__file__).parent
-EXE = ROOT / "dist" / "TheButton.exe"
+EXE = ROOT / "dist" / "TidyButton.exe"
 
 
 def build():
     PyInstaller.__main__.run([
-        str(ROOT / "thebutton" / "__main__.py"),
-        "--name", "TheButton",
+        str(ROOT / "tidybutton" / "__main__.py"),
+        "--name", "TidyButton",
         "--onefile",
         "--windowed",  # no black console window behind the button
         "--paths", str(ROOT),
@@ -36,6 +36,6 @@ def make_shortcut(target, shortcut):
 if __name__ == "__main__":
     build()
     if "--shortcut" in sys.argv:
-        shortcut = get_user_folders()["desktop"] / "TheButton.lnk"
+        shortcut = get_user_folders()["desktop"] / "TidyButton.lnk"
         make_shortcut(EXE, shortcut)
         print(f"shortcut created: {shortcut}")
